@@ -4,6 +4,8 @@ export function setupQuiz({
   life,
   questionNumber,
   maxQuestions,
+  players,
+  connectionStatus,
   onPressed
 }) {
   const pushButton = document.getElementById("pushButton");
@@ -11,12 +13,21 @@ export function setupQuiz({
   const playerStatus = document.getElementById("playerStatus");
   const questionTitle = document.getElementById("questionTitle");
   const questionCounter = document.getElementById("questionCounter");
+  const connectionStatusElement = document.getElementById("connectionStatus");
   const questionText = document.getElementById("questionText");
+  const quizPlayerList = document.getElementById("quizPlayerList");
   const choiceButtons = document.querySelectorAll(".choice-button");
 
   questionTitle.textContent = `第${questionNumber}問`;
   questionCounter.textContent = `${questionNumber} / ${maxQuestions}`;
+  connectionStatusElement.textContent = connectionStatus;
   playerStatus.textContent = `${playerName} / ${score}点 / ライフ${life}`;
+  quizPlayerList.innerHTML = players.map((player) => `
+    <li class="player-list-item ${player.isSelf ? "self-player" : ""}">
+      <span>${player.name}</span>
+      <span>${player.score}点 / ライフ${player.life}</span>
+    </li>
+  `).join("");
 
   let hasAnswerRight = false;
   const fullQuestionText = questionText.textContent;

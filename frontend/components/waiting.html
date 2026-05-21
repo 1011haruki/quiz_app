@@ -1,17 +1,21 @@
 <section class="waiting-card">
-  <h1>早押しクイズ</h1>
+  <div class="screen-header">
+    <h1>早押しクイズ</h1>
+    <p id="connectionStatus" class="connection-status">接続済み</p>
+  </div>
 
   <p class="status-text">参加者を待っています...</p>
 
   <div class="info-box">
-    <p>現在の参加人数</p>
-    <p class="player-count">
-      <span id="playerCount">1</span>人
-    </p>
-    <p class="ready-count-label">現在の準備完了人数</p>
+    <p>現在の準備完了人数</p>
     <p class="ready-count">
       <span id="readyCount">0</span>人
     </p>
+  </div>
+
+  <div class="players-panel">
+    <p class="panel-title">参加者一覧</p>
+    <ul id="waitingPlayerList" class="player-list"></ul>
   </div>
 
   <div class="player-box">

@@ -1,7 +1,10 @@
 <section class="quiz-card">
   <div class="quiz-header">
     <h1 id="questionTitle">第1問</h1>
-    <p id="questionCounter" class="question-counter">1 / 3</p>
+    <div class="quiz-meta">
+      <p id="connectionStatus" class="connection-status">接続済み</p>
+      <p id="questionCounter" class="question-counter">1 / 3</p>
+    </div>
   </div>
 
   <p id="playerStatus" class="status-text"></p>
@@ -18,6 +21,11 @@
   </div>
 
   <button id="pushButton" class="push-button">早押し！</button>
+
+  <div class="players-panel">
+    <p class="panel-title">プレイヤー状況</p>
+    <ul id="quizPlayerList" class="player-list"></ul>
+  </div>
 
   <p id="quizMessage" class="message"></p>
 </section>
