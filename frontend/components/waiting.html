@@ -1,0 +1,35 @@
+<section class="waiting-card">
+  <h1>早押しクイズ</h1>
+
+  <p class="status-text">参加者を待っています...</p>
+
+  <div class="info-box">
+    <p>現在の参加人数</p>
+    <p class="player-count">
+      <span id="playerCount">1</span>人
+    </p>
+    <p class="ready-count-label">現在の準備完了人数</p>
+    <p class="ready-count">
+      <span id="readyCount">0</span>人
+    </p>
+  </div>
+
+  <div class="player-box">
+    <label for="playerName">プレイヤー名</label>
+    <input
+      type="text"
+      id="playerName"
+      placeholder="名前を入力"
+    />
+  </div>
+
+  <button id="readyButton" class="ready-button">準備中</button>
+  <button id="joinButton">参加する</button>
+
+  <div id="countdownBox" class="countdown-box" hidden>
+    <p class="countdown-label">開始まで</p>
+    <p id="countdownNumber" class="countdown-number">5</p>
+  </div>
+
+  <p id="message" class="message"></p>
+</section>
