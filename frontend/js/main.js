@@ -6,17 +6,19 @@ import { setupPenalty } from "./penalty.js";
 import { setupScore } from "./score.js";
 
 const app = document.getElementById("app");
+const savedPlayerName = localStorage.getItem("quizPlayerName") || "";
 
 const gameState = {
-  playerName: "",
+  playerName: savedPlayerName,
   score: 0,
   life: 3,
+  connectionStatus: "接続済み",
   questionNumber: 1,
   maxQuestions: 3,
   opponents: [
-    { name: "対戦相手A", score: 0 },
-    { name: "対戦相手B", score: 0 },
-    { name: "対戦相手C", score: 0 }
+    { name: "対戦相手A", score: 0, life: 3, ready: true },
+    { name: "対戦相手B", score: 0, life: 3, ready: false },
+    { name: "対戦相手C", score: 0, life: 3, ready: true }
   ]
 };
 
@@ -27,14 +29,27 @@ const opponentScoreTable = [
 ];
 
 function resetGameState() {
-  gameState.playerName = "";
   gameState.score = 0;
   gameState.life = 3;
   gameState.questionNumber = 1;
   gameState.opponents = gameState.opponents.map((opponent) => ({
     ...opponent,
-    score: 0
+    score: 0,
+    life: 3
   }));
+}
+
+function getPlayers() {
+  return [
+    {
+      name: gameState.playerName || "あなた",
+      score: gameState.score,
+      life: gameState.life,
+      ready: false,
+      isSelf: true
+    },
+    ...gameState.opponents
+  ];
 }
 
 async function loadScreen(path) {
@@ -52,8 +67,12 @@ async function showWaitingScreen() {
   await loadScreen("./components/waiting.html");
 
   setupWaiting({
+    players: getPlayers(),
+    connectionStatus: gameState.connectionStatus,
+    initialPlayerName: gameState.playerName,
     onJoin: async (playerName) => {
       gameState.playerName = playerName;
+      localStorage.setItem("quizPlayerName", playerName);
       await showQuizScreen();
     }
   });
@@ -68,6 +87,8 @@ async function showQuizScreen() {
     life: gameState.life,
     questionNumber: gameState.questionNumber,
     maxQuestions: gameState.maxQuestions,
+    players: getPlayers(),
+    connectionStatus: gameState.connectionStatus,
     onPressed: async () => {
       await showJudgeScreen();
     }

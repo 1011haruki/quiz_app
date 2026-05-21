@@ -1,6 +1,7 @@
-export function setupWaiting({ onJoin }) {
-  const playerCountElement = document.getElementById("playerCount");
+export function setupWaiting({ players, connectionStatus, initialPlayerName, onJoin }) {
   const readyCountElement = document.getElementById("readyCount");
+  const connectionStatusElement = document.getElementById("connectionStatus");
+  const waitingPlayerList = document.getElementById("waitingPlayerList");
   const playerNameInput = document.getElementById("playerName");
   const readyButton = document.getElementById("readyButton");
   const joinButton = document.getElementById("joinButton");
@@ -8,13 +9,31 @@ export function setupWaiting({ onJoin }) {
   const countdownBox = document.getElementById("countdownBox");
   const countdownNumber = document.getElementById("countdownNumber");
 
-  let playerCount = 1;
-  let readyCount = 0;
+  let waitingPlayers = [...players];
+  let readyCount = waitingPlayers.filter((player) => player.ready).length;
   let joinedPlayerName = "";
   let isJoined = false;
   let isReady = false;
   let isCountdownStarted = false;
   let countdownTimer = null;
+
+  if (initialPlayerName) {
+    playerNameInput.value = initialPlayerName;
+    updateSelfPlayer(initialPlayerName);
+  }
+
+  function renderWaitingStatus() {
+    connectionStatusElement.textContent = connectionStatus;
+    readyCountElement.textContent = readyCount;
+    waitingPlayerList.innerHTML = waitingPlayers.map((player) => `
+      <li class="player-list-item ${player.isSelf ? "self-player" : ""}">
+        <span>${player.name}</span>
+        <span class="${player.ready ? "ready-badge" : "waiting-badge"}">
+          ${player.ready ? "準備完了" : "準備中"}
+        </span>
+      </li>
+    `).join("");
+  }
 
   function getPlayerName() {
     const playerName = playerNameInput.value.trim();
@@ -25,6 +44,16 @@ export function setupWaiting({ onJoin }) {
     }
 
     return playerName;
+  }
+
+  function updateSelfPlayer(playerName) {
+    waitingPlayers = waitingPlayers.map((player) => (
+      player.isSelf
+        ? { ...player, name: playerName, ready: isReady }
+        : player
+    ));
+    readyCount = waitingPlayers.filter((player) => player.ready).length;
+    renderWaitingStatus();
   }
 
   function tryStartCountdown() {
@@ -75,19 +104,16 @@ export function setupWaiting({ onJoin }) {
     isReady = !isReady;
 
     if (isReady) {
-      readyCount = 1;
-      readyCountElement.textContent = readyCount;
       readyButton.textContent = "準備完了";
       readyButton.classList.add("is-ready");
       messageElement.textContent = `${playerName}さんは準備完了です。参加すると開始待ちになります。`;
     } else {
-      readyCount = 0;
-      readyCountElement.textContent = readyCount;
       readyButton.textContent = "準備中";
       readyButton.classList.remove("is-ready");
       messageElement.textContent = `${playerName}さんは準備中に戻りました。`;
     }
 
+    updateSelfPlayer(playerName);
     tryStartCountdown();
   });
 
@@ -100,14 +126,14 @@ export function setupWaiting({ onJoin }) {
 
     joinedPlayerName = playerName;
     isJoined = true;
+    updateSelfPlayer(playerName);
     messageElement.textContent = `${playerName}さんが参加しました。`;
     joinButton.disabled = true;
     joinButton.textContent = "参加済み";
     playerNameInput.disabled = true;
 
-    playerCount += 1;
-    playerCountElement.textContent = playerCount;
-
     tryStartCountdown();
   });
+
+  renderWaitingStatus();
 }
